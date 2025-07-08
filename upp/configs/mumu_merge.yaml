@@ -1,0 +1,113 @@
+# Define input samples with patterns
+mumu_bb: &mumu_bb
+  name: mumu_bb
+  equal_jets: False
+  pattern:
+    - bb_dijet/m0_100/HDF5_data/mumu_bb_m0_100_20250706_221919.h5
+    - bb_dijet/m100_1000/HDF5_data/mumu_bb_m100_1000_20250706_222719.h5
+    - bb_dijet/m1000_5000/HDF5_data/mumu_bb_m1000_5000_20250706_223550.h5
+
+mumu_cc: &mumu_cc
+  name: mumu_cc
+  equal_jets: False
+  pattern:
+    - cc_dijet/m0_100/HDF5_data/mumu_cc_m0_100_20250707_103500.h5
+    - cc_dijet/m100_1000/HDF5_data/mumu_cc_m100_1000_20250707_110059.h5
+    - cc_dijet/m1000_5000/HDF5_data/mumu_cc_m1000_5000_20250707_122618.h5
+
+mumu_qq: &mumu_qq
+  name: mumu_qq
+  equal_jets: False
+  pattern:
+    - qq_dijet/m0_100/HDF5_data/mumu_qq_m0_100_20250707_125901.h5
+    - qq_dijet/m100_1000/HDF5_data/mumu_qq_m100_1000_20250707_130731.h5
+    - qq_dijet/m1000_5000/HDF5_data/mumu_qq_m1000_5000_20250707_131932.h5
+
+# Define a simple region without specific cuts
+all_jets: &all_jets
+  name: all_jets
+  cuts: []
+
+# Define global cuts with is_matched filter
+global_cuts:
+  common:
+    - [is_matched, "==", True]  # Filter by is_matched
+  train:
+    - [event, "%10<", 8]
+  val:
+    - [event, "%10==", 8]
+  test:
+    - [event, "%10==", 9]
+
+# Define variables to keep
+variables:
+  jets:  # This is the dataset name (matching jets_name in global section)
+    inputs:
+      - pt
+      - eta
+      - phi
+      - energy
+      - mass
+      - dr
+    labels:
+      - flavour_label
+      - flavour
+  consts:  # This matches the "label" in your tracks section
+    inputs:
+      - d0
+      - z0  
+      - phi_rel
+      - eta_rel
+      - dr
+      - pt_frac
+      - charge
+      - signed_2d_ip
+      - signed_3d_ip
+
+# Define components to process
+components:
+  - region:
+      <<: *all_jets
+    sample:
+      <<: *mumu_bb
+    flavours: ['bjets', 'cjets', 'ujets']  # All flavors from BB sample
+    num_jets: 1000000000  # Very large - effectively "all jets"
+    
+  - region:
+      <<: *all_jets
+    sample:
+      <<: *mumu_cc
+    flavours: ['bjets', 'cjets', 'ujets']  # All flavors from CC sample
+    num_jets: 1000000000  # Very large - effectively "all jets"
+
+  - region:
+      <<: *all_jets
+    sample:
+      <<: *mumu_qq
+    flavours: ['bjets', 'cjets', 'ujets']  # All flavors from QQ sample
+    num_jets: 1000000000  # Very large - effectively "all jets"
+
+
+resampling:
+  
+  method: none                # No resampling effect, so method is set to "none"
+  target: bjets           # Target is inclusive, meaning all jets are considered
+  variables:
+    pt:
+      bins: [[0, 1000000, 50]]   # Single bin means no resampling effect
+                                # Format is [[min, max, num_bins]]
+
+# Global settings
+global:
+  batch_size: 10_000
+  num_jets_estimate: 5000
+  base_dir: /home/ssaini/btagging/
+  out_dir: salt_mucoll_samples
+  ntuple_dir: /home/ssaini/btagging/btagging_samples
+#  flavour_config: upp/configs/flavour_config.yaml
+
+#  flavour_config: upp/configs/flavour_config_20240706.yaml
+  flavour:
+    bjets: 2
+    cjets: 1
+    ujets: 0

@@ -1,0 +1,8 @@
+flavour:
+  - name: bjets
+    values: 5
+  - name: cjets
+    values: 4
+  - name: ujets
+    values: 0
+label: flavour
